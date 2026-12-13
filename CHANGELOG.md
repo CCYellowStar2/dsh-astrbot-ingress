@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.4.0 — 2026-12-13
+
+> **两条版本线**：本节属于 **AstrBot 插件（市场那份 `astrbot_plugin_dsh`）**。
+> DSH 侧（npm `dsh-astrbot-ingress`）独立走 `0.3.x`，当前 `0.3.30`。
+> 中间那些 `0.3.8`–`0.3.30` 的条目都是 **DSH 侧**的，插件本身没有变化。
+
+### 合并的外部 PR（#1–#3，by @redSkinDuck）
+
+- **#1 群里 @ 与引用媒体的路由重写**：显式 `/dsh …` 命令优先；新增 `_mention_targets()`（合并 `At` 段
+  与官方 `mentions`，支持字符串化 payload —— 先 `json.loads` 再 `ast.literal_eval`，限 16KB）；
+  **群里 @了别人的消息不再被任何自动分支接管**；新增 `_deliver_media()`，给官方通道发出的
+  图片/视频/文件前置隐藏标记，让「引用 bot 自己发的图」能被认出来。
+
+  顺带修掉一个真 bug：`official_at_continue` 打开时，群里 `/dsh xxx` 曾被**整串当任务**转发
+  （payload 是 `/dsh xxx` 而不是 `xxx`）。
+
+- **#2 引用索引落到 AstrBot 插件数据目录**：改用 `StarTools.get_data_dir("astrbot_plugin_dsh")`，
+  取不到就纯内存运行（本机实测返回路径与原来的硬编码一致，**不需要迁移旧文件**）。
+
+- **#3 QQ 私聊菜单模式**：官方私聊消息的 `message_scene.ext` 含 `dsh_mode=1` 时直接进 DSH
+  （仍需过白名单，`_allowed()` 在捕获之后照旧检查）。**需要在 QQ 开放平台配一个菜单项**才会触发。
+
+### 之后修正
+
+- **恢复「引用图/文件 + @机器人」的独立特例**：PR#1 把它并进了 `official_at_continue`，导致**关着该
+  开关的用户引用图片时 bot 完全不理会**。现恢复成独立分支 —— 仍先过「@别人」闸、仍只看被引侧
+  （`_has_quoted_media`，不是 `_has_inbound_media`）。同时更新了两个编码了相反语义的测试。
+
+### 测试
+
+- 新增 4 个测试文件（`mention_routing` / `media_quote` / `private_menu` / `quote_index`），共 19 个用例；
+  在 AstrBot 容器内 `python -m unittest discover -s test -p 'test_*.py'` 全过。
+
 ## 0.3.30 — 2026-12-13
 
 ### 修复
