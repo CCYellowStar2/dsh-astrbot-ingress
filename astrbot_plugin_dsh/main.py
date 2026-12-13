@@ -1071,6 +1071,22 @@ class DshBridgePlugin(Star):
             return False, ""
         if not at_other and self._is_dsh_quote(event):
             return True, (text or "").strip() or ("请查看附件" if self._has_inbound_media(event) else "(继续)")
+        # 官方通道：AstrBot 不建 Reply，「引用一张图/文件 + @机器人」也要接住
+        # （被引附件由 `_official_quoted_media_segments` 从原始 payload 里取）。
+        #
+        # 这条**不受 `official_at_continue` 管**：它的用途是「把一张图交给 DSH 看」，
+        # 不是「群里 @bot 就当续聊」—— 关掉 official_at_continue 的人照样能引用图。
+        # （2026-09-24 定过一次；2026-12-13 的 PR#1 把它并进了 official_at_continue，
+        #   导致关着那个开关时引用图片 bot 完全不理会，这里恢复成独立分支。）
+        #
+        # 仍然必须先过上面的 `at_other` 闸：@了别人就是跟别人说话，不抢。
+        # 也仍然必须用 `_has_quoted_media`（只看被引消息）而不是 `_has_inbound_media`：
+        # 后者会把「@机器人 + 自己直接发一张图」也吞掉，那种归 `bound_media_passthrough` 管。
+        if self._is_official_qq(event) \
+            and at_self \
+            and self._has_quoted_media(event) \
+            and self._umo_is_bound(self._convo_key(event)):
+            return True, (text or "").strip() or "请查看附件"
         if bool(self._cfg("bound_media_passthrough", True)) \
             and self._has_inbound_media(event) \
             and self._umo_is_bound(self._convo_key(event)):

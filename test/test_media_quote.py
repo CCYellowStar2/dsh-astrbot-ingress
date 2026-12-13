@@ -83,7 +83,12 @@ class MediaQuoteTest(unittest.IsolatedAsyncioTestCase):
             "msg_elements": [{"attachments": [{"content_type": "image/png",
                                                "url": "https://example.invalid/image"}]}],
         }
-        self.assertFalse(self.plugin._should_capture(event, "continue")[0])
+        # 引用别人的图 + @bot：会交给 DSH（2026-09-24 起的独立特例，2026-12-13 恢复），
+        # 但它**不构成**「DSH 引用续聊」—— 不进 quote 指纹，也不该被当成续聊处理。
+        self.assertFalse(self.plugin._is_dsh_quote(event))
+        self.assertEqual(self.plugin._should_capture(event, "continue"), (True, "continue"))
+        self.assertEqual(self.plugin._quote_ids, set())
+        self.assertEqual(self.plugin._quote_texts, [])
         self.plugin._deliver = AsyncMock(side_effect=RuntimeError("send failed"))
         path = Path(self.temp.name) / "media.pdf"
         path.write_bytes(b"test")

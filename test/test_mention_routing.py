@@ -35,15 +35,23 @@ class MentionRoutingTest(unittest.TestCase):
         event.get_self_id = Mock(side_effect=ValueError)
         self.assertFalse(self.plugin._should_capture(event, "ordinary text")[0])
 
-    def test_explicit_bot_mention_respects_continuation_switch(self):
+    def test_quoted_media_routes_regardless_of_continuation_switch(self):
+        # 「引用图/文件 + @bot」= 把图交给 DSH，**不受 official_at_continue 管**。
+        # （2026-12-13 恢复：PR#1 曾把它并进该开关，关着时引用图片会被完全忽略。）
         for event in (self.event(["qq_official"]), self.event(["me"], "me"),
                       self.event(["me"], mentions=[{"id": "me", "is_you": True}])):
             with self.subTest(event=event):
-                self.assertEqual(self.plugin._should_capture(event, "describe"), (False, ""))
                 self.assertFalse(self.plugin._mention_targets(event)[1])
+                self.assertEqual(self.plugin._should_capture(event, "describe"), (True, "describe"))
                 self.plugin.config["official_at_continue"] = True
                 self.assertEqual(self.plugin._should_capture(event, "describe"), (True, "describe"))
                 self.plugin.config["official_at_continue"] = False
+
+    def test_quoted_media_with_other_mention_stays_untouched(self):
+        # 引用图但 @了别人 → 仍然不接（at_other 闸在特例之前）
+        event = self.event(["qq_official", "member"])
+        self.assertTrue(self.plugin._mention_targets(event)[1])
+        self.assertEqual(self.plugin._should_capture(event, "describe"), (False, ""))
 
     def test_mixed_mentions_and_other_bot(self):
         mentions = [{"id": "me", "is_you": True}, {"id": "other-bot", "bot": True}]
