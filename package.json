@@ -20,7 +20,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "test": "node --test test/pure.test.js test/fetchfile.test.js"
+    "test": "node --test test/pure.test.js test/fetchfile.test.js test/list-sessions.test.js"
   },
   "files": [
     "lib",
