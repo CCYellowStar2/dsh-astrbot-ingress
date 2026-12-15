@@ -1,6 +1,6 @@
 {
   "name": "dsh-astrbot-ingress",
-  "version": "0.3.30",
+  "version": "0.3.31",
   "description": "HTTP ingress that lets AstrBot drive DeepSeek Harness agents (OneBot / official IM via AstrBot).",
   "license": "MIT",
   "author": "CCYellowStar2",
@@ -39,7 +39,7 @@
     "onebot"
   ],
   "engines": {
-    "dsh": ">=0.2.0-rc.1 <0.3.0-0"
+    "dsh": ">=0.2.0-rc.1 <0.4.0-0"
   },
   "dsh": {
     "bundle": {

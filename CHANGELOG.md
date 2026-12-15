@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.3.31 — 2026-12-15
+
+> **DSH 侧（npm `dsh-astrbot-ingress`）**。AstrBot 插件那条线当前是 `0.4.0`（见下节）。
+> 两条线独立编号：`0.3.x` 给 npm 包，`0.4.x` 给市场插件。
+
+### 支持 DSH 0.3
+
+- `engines.dsh` 从 `>=0.2.0-rc.1 <0.3.0-0` 放宽到 **`>=0.2.0-rc.1 <0.4.0-0`**。
+  之前 0.3.0-rc.2 会被插件管理器**拒绝安装**（实测原文：`installation rejected: Plugin
+  dsh-astrbot-ingress@0.3.30 is incompatible with dsh 0.3.0-rc.2: requirements
+  {"engines.dsh":">=0.2.0-rc.1 <0.3.0-0"}`）。
+
+  依据（**证据级别要说清**）：
+
+  1. **静态核对**（读 0.3.0-rc.2 的 `.d.ts`）—— 依赖的宿主接口全在、签名一致：
+     `agents.{get,list,create,resume}`、`workspaceRegistry.{list,get,archivedSessionIds}`、
+     `commands.execute`、`permissionPresets`、`skill.registerProvider`、`attachment.saveImage(s)`、
+     `sessionController.{modelCatalog,selectModel,inspect}`、
+     `agentPresetRegistry.{defaultId,resolve,mount}`、`sessionPersistence.{list,stat,open,create}`、
+     `sessionTitle.rename`、`typertGateway.{pendingRemoteEvents,settleRemoteEvent,cancelRemoteEvent}`；
+     钩子 `session/event`、`approval/request`、`user-questions/request`；`AgentStatus = 'idle' | 'running'`。
+  2. **加载验证**：在 0.3.0-rc.2 上实际 `plugin add`（开豁免）+ 启动，插件条目能注册、没有报错。
+  3. **未完成**：端到端命令验证 —— 0.3 的临时 profile 缺 `workspaceRegistry` 等服务，补装整套依赖时
+     pnpm 下载卡住（**不是**兼容性失败）。
+
+  **未在 0.3 上群聊实测** —— 遇到问题请开 issue。0.3 目前还是 rc，建议正式版再上生产。
+
+### 版本区间语法提醒（再次）
+
+- 下限 `>=0.2.0-rc.1` 必须有（`>=0.2.0` 匹配不到 `0.2.x-rc.N`）；
+- 上界是 `<0.4.0-0` 不是 `<0.4.0`（DSH 按含预发布判定，`0.3.x-rc.N < 0.4.0` 成立）。
+
 ## 0.4.0 — 2026-12-13
 
 > **两条版本线**：本节属于 **AstrBot 插件（市场那份 `astrbot_plugin_dsh`）**。
